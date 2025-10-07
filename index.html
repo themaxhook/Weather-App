@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <style>
+        /* General Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom, #74ebd5, #9face6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #333;
+        }
+
+        #app-container {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        #city-input {
+            width: 80%;
+            padding: 0.8rem;
+            margin: 1rem 0;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #city-input:focus {
+            border-color: #74ebd5;
+        }
+
+        #search-button {
+            background-color: #74ebd5;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.2rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        #search-button:hover {
+            background-color: #57d9c1;
+            transform: scale(1.05);
+        }
+
+        #search-button:active {
+            transform: scale(0.95);
+        }
+
+        #city-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 1rem 0 0.5rem 0;
+            color: #444;
+        }
+
+        #city-time {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        #city-temp {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        #city-temp::after {
+            content: "°C";
+            font-size: 1.2rem;
+            color: #666;
+            margin-left: 0.2rem;
+        }
+
+        @media (max-width: 600px) {
+            #app-container {
+                padding: 1.5rem;
+            }
+
+            #city-input {
+                width: 100%;
+            }
+
+            #search-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        <input id="city-input" type="text" placeholder="Enter City Name">
+        <button id="search-button">Search</button>
+        <div>
+            <h3 id="city-name">City, Region, Country</h3>
+            <h6 id="city-time">Local Time</h6>
+            <p id="city-temp">--</p>
+        </div>
+    </div>
+    <script>
+        const button = document.getElementById("search-button");
+        const input = document.getElementById("city-input");
+        const cityName = document.getElementById("city-name");
+        const cityTime = document.getElementById("city-time");
+        const cityTemp = document.getElementById("city-temp");
+
+        async function getData(x) {
+            try {
+                const promise = await fetch(`http://api.weatherapi.com/v1/current.json?key=9a490f35ce274b818c282342240911&q=${x}&aqi=yes`);
+                if (!promise.ok) {
+                    throw new Error("City not found");
+                }
+                return await promise.json();
+            } catch (error) {
+                alert("Error fetching data. Please check the city name.");
+            }
+        }
+
+        button.addEventListener("click", async () => {
+            const value = input.value.trim();
+            if (!value) {
+                alert("Please enter a city name.");
+                return;
+            }
+            const result = await getData(value);
+            if (result) {
+                cityName.innerText = `${result.location.name}, ${result.location.region}, ${result.location.country}`;
+                cityTime.innerText = result.location.localtime;
+                cityTemp.innerText = result.current.temp_c;
+            }
+        });
+    </script>
+</body>
+</html>
