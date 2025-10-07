@@ -3,153 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weather App</title>
+    <title>Document</title>
     <style>
-        /* General Reset */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        body{
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(to bottom, #74ebd5, #9face6);
+        .row{
+            display:flex;
+        }
+        .col{
+            height:65px;
+            width: 65px;
+            border:1px solid black; 
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            color: #333;
-        }
-
-        #app-container {
-            background: #fff;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            max-width: 400px;
-            width: 100%;
-        }
-
-        #city-input {
-            width: 80%;
-            padding: 0.8rem;
-            margin: 1rem 0;
-            border: 2px solid #ddd;
-            border-radius: 6px;
-            outline: none;
-            transition: border-color 0.3s;
-        }
-
-        #city-input:focus {
-            border-color: #74ebd5;
-        }
-
-        #search-button {
-            background-color: #74ebd5;
-            color: white;
-            border: none;
-            padding: 0.8rem 1.2rem;
-            border-radius: 6px;
-            font-size: 1rem;
+            font-size: 30px;
             cursor: pointer;
-            transition: background-color 0.3s, transform 0.2s;
-        }
-
-        #search-button:hover {
-            background-color: #57d9c1;
-            transform: scale(1.05);
-        }
-
-        #search-button:active {
-            transform: scale(0.95);
-        }
-
-        #city-name {
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin: 1rem 0 0.5rem 0;
-            color: #444;
-        }
-
-        #city-time {
-            font-size: 0.9rem;
-            color: #666;
-            margin-bottom: 1rem;
-        }
-
-        #city-temp {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 1rem;
-        }
-
-        #city-temp::after {
-            content: "°C";
-            font-size: 1.2rem;
-            color: #666;
-            margin-left: 0.2rem;
-        }
-
-        @media (max-width: 600px) {
-            #app-container {
-                padding: 1.5rem;
-            }
-
-            #city-input {
-                width: 100%;
-            }
-
-            #search-button {
-                width: 100%;
-            }
         }
     </style>
 </head>
 <body>
-    <div id="app-container">
-        <input id="city-input" type="text" placeholder="Enter City Name">
-        <button id="search-button">Search</button>
-        <div>
-            <h3 id="city-name">City, Region, Country</h3>
-            <h6 id="city-time">Local Time</h6>
-            <p id="city-temp">--</p>
+    <div class="container">
+        <div class="grid">
+            <div class="row">
+                <div onclick="handleClick(this)" id="0" class="col"></div>
+                <div onclick="handleClick(this)" id="1" class="col"></div>
+                <div onclick="handleClick(this)" id="2" class="col"></div>
+            </div>
+            <div class="row">
+                <div onclick="handleClick(this)" id="3" class="col"></div>
+                <div onclick="handleClick(this)" id="4" class="col"></div>
+                <div onclick="handleClick(this)" id="5" class="col"></div>
+            </div>
+            <div class="row">
+                <div onclick="handleClick(this)" id="6" class="col"></div>
+                <div onclick="handleClick(this)" id="7" class="col"></div>
+                <div onclick="handleClick(this)" id="8" class="col"></div>
+            </div>
         </div>
     </div>
     <script>
-        const button = document.getElementById("search-button");
-        const input = document.getElementById("city-input");
-        const cityName = document.getElementById("city-name");
-        const cityTime = document.getElementById("city-time");
-        const cityTemp = document.getElementById("city-temp");
+             let currentPlayer="O";
+             let array=Array(9).fill(null);
 
-        async function getData(x) {
-            try {
-                const promise = await fetch(`http://api.weatherapi.com/v1/current.json?key=9a490f35ce274b818c282342240911&q=${x}&aqi=yes`);
-                if (!promise.ok) {
-                    throw new Error("City not found");
+             function checkWinner(){
+             if((array[0]!==null && array[0]==array[1] && array[1]==array[2]) ||
+                (array[3]!==null && array[3]==array[4] && array[4]==array[5]) ||
+                (array[6]!==null && array[6]==array[7] && array[7]==array[8]) ||
+                (array[0]!==null && array[0]==array[3] && array[3]==array[6]) ||
+                (array[1]!==null && array[1]==array[4] && array[4]==array[7]) ||
+                (array[2]!==null && array[2]==array[5] && array[5]==array[8]) ||
+                (array[0]!==null && array[0]==array[4] && array[4]==array[8]) ||
+                (array[2]!==null && array[2]==array[4] && array[4]==array[6]) 
+                ){
+                    document.write(`Winner is ${currentPlayer} wins!`);
+                    
                 }
-                return await promise.json();
-            } catch (error) {
-                alert("Error fetching data. Please check the city name.");
-            }
-        }
 
-        button.addEventListener("click", async () => {
-            const value = input.value.trim();
-            if (!value) {
-                alert("Please enter a city name.");
-                return;
+                if(!array.some((e)=>e===null)){
+                    document.write(`Draw!!`);
+                    return;
+                }
+
+             }
+
+             function handleClick(ele){
+            const id=Number(ele.id);
+            if(array[id]!==null)return;
+                array[id]=currentPlayer;
+                ele.innerText=currentPlayer;
+                checkWinner();
+                currentPlayer=currentPlayer==="X" ? "O" : "X" ;
+
+
+            
             }
-            const result = await getData(value);
-            if (result) {
-                cityName.innerText = `${result.location.name}, ${result.location.region}, ${result.location.country}`;
-                cityTime.innerText = result.location.localtime;
-                cityTemp.innerText = result.current.temp_c;
-            }
-        });
+
     </script>
 </body>
 </html>
